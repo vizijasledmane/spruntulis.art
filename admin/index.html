@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin — Art Studio</title>
+    <script src="https://unpkg.com/netlify-identity-widget@1.9.2/build/netlify-identity-widget.js"></script>
+    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <style>
+      body { background:#0b0b0c; color:#e9e9ed; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif; }
+      .notice { max-width: 720px; margin: 20px auto; color:#9aa0a6; }
+      a { color: #b9f; }
+      .cms { margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="notice">
+      <p><strong>CMS ielāde…</strong> Ja esi īpašnieks, spied “Log in” augšējā labajā stūrī. Pēc ielogošanās varēsi pievienot attēlus.</p>
+      <p>Ja pirmo reizi ielogojies, apstiprini ielūgumu e‑pastā un tad atgriezies šeit.</p>
+    </div>
+    <div class="cms"></div>
+    <script>
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.on('init', user => {
+          if (!user) {
+            window.netlifyIdentity.on('login', () => { document.location.reload(); });
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "assets/uploads"
+public_folder: "/assets/uploads"
+
+publish_mode: editorial_workflow
+
+site_url: "/"
+logo_url: ""
+
+collections:
+  - name: "content"
+    label: "Saturs"
+    files:
+      - file: "gallery.json"
+        label: "Galerija"
+        name: "gallery"
+        fields:
+          - label: "Attēli"
+            name: "images"
+            widget: "list"
+            collapsed: false
+            summary: "{{fields.title}}"
+            fields:
+              - {label: "Attēls", name: "src", widget: "image"}
+              - {label: "Virsraksts", name: "title", widget: "string", required: false}
+              - {label: "Apraksts", name: "description", widget: "text", required: false}
