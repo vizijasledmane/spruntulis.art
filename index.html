@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Art Studio — Portfelis</title>
+  <meta name="description" content="Art Studio portfelis: portreti, sienu gleznojumi, abstraktās gleznas." />
+
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --text: #e9e9ed;
+      --muted: #9aa0a6;
+      --card: #151518;
+      --accent: #b9f;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, sans-serif; }
+    a { color: var(--accent); text-decoration: none; }
+    header { max-width: 1120px; margin: 24px auto; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .brand .logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #9f7aea, #22d3ee); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    .brand h1 { font-size: 20px; margin: 0; letter-spacing: .4px; }
+    .nav a { opacity: .9; }
+    .hero { max-width: 1120px; margin: 0 auto; padding: 8px 16px 24px; color: var(--muted); }
+    .grid { max-width: 1120px; margin: 0 auto; padding: 8px 16px 80px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+
+    .card { background: var(--card); border: 1px solid rgba(255,255,255,.06); border-radius: 16px; overflow: hidden; cursor: zoom-in; transition: transform .15s ease, box-shadow .15s ease; }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .card img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 1/1; }
+    .caption { padding: 10px 12px; font-size: 14px; color: var(--muted); }
+
+    footer { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; color: var(--muted); border-top: 1px solid rgba(255,255,255,.06); }
+    .contact { display: grid; gap: 6px; }
+    .admin-link { margin-top: 12px; font-size: 14px; }
+
+    /* Modal (lightbox) */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center; justify-content: center; z-index: 999; }
+    .lightbox.open { display: flex; }
+    .lightbox-content { position: relative; width: min(92vw, 1100px); max-height: 88vh; display: grid; gap: 12px; }
+    .lightbox-img { max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); }
+    .lightbox-caption { color: #d7d7db; font-size: 15px; }
+    .close, .prev, .next { position: absolute; top: -42px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24); padding: 8px 12px; border-radius: 999px; cursor: pointer; color: var(--text); }
+    .close { right: 0; }
+    .prev { left: 0; }
+    .next { right: 64px; }
+    @media (max-width: 560px) {
+      .close, .prev, .next { top: -50px; }
+      .next { right: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Art Studio</h1>
+        <div style="font-size:12px;color:#9aa0a6;">Portreti • Sienu gleznojumi • Abstrakcijas</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#galerija">Galerija</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p>Gleznoju portretus, nelielus sienu gleznojumus un abstraktās gleznas. Apskati darbus zemāk un raksti e‑pastā par pasūtījumiem.</p>
+  </section>
+
+  <main id="galerija" class="grid" aria-live="polite"></main>
+
+  <footer>
+    <div class="contact">
+      <div><strong>Kontakti:</strong></div>
+      <div>E‑pasts: <a href="mailto:janis_spruntulis@inbox.lv">janis_spruntulis@inbox.lv</a></div>
+      <div class="admin-link"><a href="/admin/">Ieiet redaktorā (autors)</a></div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Attēlu skatītājs">
+    <div class="lightbox-content">
+      <img id="lightbox-img" class="lightbox-img" alt="">
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+      <button class="prev" id="prevBtn" aria-label="Iepriekšējais">◀</button>
+      <button class="next" id="nextBtn" aria-label="Nākamais">▶</button>
+      <button class="close" id="closeBtn" aria-label="Aizvērt">✕</button>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.querySelector('.grid');
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-caption');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    let images = [];
+    let currentIndex = 0;
+
+    function render(images) {
+      grid.innerHTML = '';
+      images.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = \`
+          <img src="\${item.src}" alt="\${item.title || 'Darbs'}" loading="lazy">
+          <div class="caption">\${item.title || ''}</div>
+        \`;
+        card.addEventListener('click', () => openLightbox(idx));
+        grid.appendChild(card);
+      });
+    }
+
+    function openLightbox(i) {
+      currentIndex = i;
+      const it = images[currentIndex];
+      lbImg.src = it.src;
+      lbImg.alt = it.title || 'Darbs';
+      lbCap.textContent = it.description || it.title || '';
+      lb.classList.add('open');
+    }
+
+    function closeLightbox() { lb.classList.remove('open'); lbImg.src=''; }
+    function prev() { currentIndex = (currentIndex - 1 + images.length) % images.length; openLightbox(currentIndex); }
+    function next() { currentIndex = (currentIndex + 1) % images.length; openLightbox(currentIndex); }
+
+    lb.addEventListener('click', (e) => { if (e.target === lb) closeLightbox(); });
+    closeBtn.addEventListener('click', closeLightbox);
+    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prev(); });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); next(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') prev();
+      if (e.key === 'ArrowRight') next();
+    });
+
+    fetch('./gallery.json?_=' + Date.now())
+      .then(r => r.json())
+      .then(data => { images = data.images || []; render(images); })
+      .catch(() => { grid.innerHTML = '<p style="color:#9aa0a6">Nav ielādēta <code>gallery.json</code> galerija. Ieiet redaktorā un pievieno attēlus.</p>'; });
+  </script>
+</body>
+</html>
